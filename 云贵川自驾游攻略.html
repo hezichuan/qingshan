@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026五一5天4晚川滇黔自驾环线</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --secondary: #06B6D4;
+            --accent: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
+        }
+        .day-tab {
+            cursor: pointer;
+            padding: 15px 25px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+        }
+        .day-tab.active {
+            background: linear-gradient(135deg, #4F46E5 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+        .day-tab:hover:not(.active) {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+        }
+        .timeline-item {
+            position: relative;
+            padding-left: 40px;
+            padding-bottom: 30px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, #4F46E5 0%, #06B6D4 100%);
+        }
+        .timeline-dot {
+            position: absolute;
+            left: 0;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4F46E5 0%, #764ba2 100%);
+            border: 4px solid white;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+        .weather-icon {
+            font-size: 3rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .section-expand {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+        .section-expand.open {
+            max-height: 3000px;
+        }
+        .accordion-header {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .accordion-header:hover {
+            background: rgba(79, 70, 229, 0.05);
+        }
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 4px;
+        }
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4F46E5 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(79, 70, 229, 0.4);
+        }
+        .scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        .scroll-top:hover {
+            transform: scale(1.1);
+        }
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4F46E5 0%, #06B6D4 100%);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        .map-placeholder {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <!-- 回到顶部按钮 -->
+    <div class="scroll-top" id="scrollTop" onclick="scrollToTop()">
+        <i class="fas fa-arrow-up"></i>
+    </div>
+
+    <!-- 标题栏 -->
+    <div class="max-w-7xl mx-auto mb-8">
+        <div class="card p-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent mb-4">
+                🚗 2026五一5天4晚川滇黔自驾环线
+            </h1>
+            <p class="text-xl text-gray-600 mb-6">穿越云贵高原，探索古镇与自然奇观</p>
+            <div class="flex flex-wrap justify-center gap-4 text-sm">
+                <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-route mr-1"></i> 全程约1645km</span>
+                <span class="tag bg-green-100 text-green-800"><i class="fas fa-clock mr-1"></i> 5天4晚</span>
+                <span class="tag bg-yellow-100 text-yellow-800"><i class="fas fa-home mr-1"></i> 铺装路面</span>
+                <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-cloud-rain mr-1"></i> 阴雨天为主</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto">
+        <!-- 总行程概览 -->
+        <div class="card p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                <i class="fas fa-chart-line text-purple-600 mr-3"></i>
+                总行程核心概览
+            </h2>
+            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <canvas id="mileageChart" height="250"></canvas>
+                </div>
+                <div>
+                    <canvas id="timeChart" height="250"></canvas>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="bg-gradient-to-r from-purple-50 to-indigo-50">
+                            <th class="px-4 py-3 text-left font-bold text-gray-700">天数</th>
+                            <th class="px-4 py-3 text-left font-bold text-gray-700">起止路线</th>
+                            <th class="px-4 py-3 text-center font-bold text-gray-700">当日里程</th>
+                            <th class="px-4 py-3 text-center font-bold text-gray-700">驾驶时长</th>
+                            <th class="px-4 py-3 text-left font-bold text-gray-700">住宿地</th>
+                            <th class="px-4 py-3 text-left font-bold text-gray-700">天气</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="px-4 py-3 font-semibold">Day1（5.1）</td>
+                            <td class="px-4 py-3">成都→苏稽古镇→盐津</td>
+                            <td class="px-4 py-3 text-center text-purple-600 font-bold">378km</td>
+                            <td class="px-4 py-3 text-center text-blue-600 font-bold">5h</td>
+                            <td class="px-4 py-3">盐津新县城</td>
+                            <td class="px-4 py-3"><i class="fas fa-cloud-rain text-gray-500 mr-1"></i>14-25℃</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="px-4 py-3 font-semibold">Day2（5.2）</td>
+                            <td class="px-4 py-3">盐津→豆沙关→昭通→威宁</td>
+                            <td class="px-4 py-3 text-center text-purple-600 font-bold">362km</td>
+                            <td class="px-4 py-3 text-center text-blue-600 font-bold">5.5h</td>
+                            <td class="px-4 py-3">威宁县城</td>
+                            <td class="px-4 py-3"><i class="fas fa-cloud-rain text-gray-500 mr-1"></i>7-15℃</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="px-4 py-3 font-semibold">Day3（5.3）</td>
+                            <td class="px-4 py-3">威宁→阿西里西→毕节</td>
+                            <td class="px-4 py-3 text-center text-purple-600 font-bold">220km</td>
+                            <td class="px-4 py-3 text-center text-blue-600 font-bold">3.5h</td>
+                            <td class="px-4 py-3">毕节市区</td>
+                            <td class="px-4 py-3"><i class="fas fa-cloud-rain text-gray-500 mr-1"></i>8-18℃</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="px-4 py-3 font-semibold">Day4（5.4）</td>
+                            <td class="px-4 py-3">毕节→扎西→兴文→宜宾</td>
+                            <td class="px-4 py-3 text-center text-purple-600 font-bold">405km</td>
+                            <td class="px-4 py-3 text-center text-blue-600 font-bold">6.5h</td>
+                            <td class="px-4 py-3">宜宾市区</td>
+                            <td class="px-4 py-3"><i class="fas fa-cloud-rain text-gray-500 mr-1"></i>8-25℃</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3 font-semibold">Day5（5.5）</td>
+                            <td class="px-4 py-3">宜宾→李庄→成都</td>
+                            <td class="px-4 py-3 text-center text-purple-600 font-bold">280km</td>
+                            <td class="px-4 py-3 text-center text-blue-600 font-bold">3.5h</td>
+                            <td class="px-4 py-3">/</td>
+                            <td class="px-4 py-3"><i class="fas fa-cloud-rain text-gray-500 mr-1"></i>14-28℃</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 行程选择标签 -->
+        <div class="flex flex-wrap gap-3 mb-6 justify-center">
+            <div class="day-tab active" data-day="1" onclick="switchDay(1)">Day1 成都→盐津</div>
+            <div class="day-tab" data-day="2" onclick="switchDay(2)">Day2 盐津→威宁</div>
+            <div class="day-tab" data-day="3" onclick="switchDay(3)">Day3 威宁→毕节</div>
+            <div class="day-tab" data-day="4" onclick="switchDay(4)">Day4 毕节→宜宾</div>
+            <div class="day-tab" data-day="5" onclick="switchDay(5)">Day5 宜宾→成都</div>
+        </div>
+
+        <!-- Day1 内容 -->
+        <div id="day1" class="day-content">
+            <div class="card p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-calendar-day text-purple-600 mr-3"></i>
+                        Day1（5.1）：成都→苏稽古镇→盐津普洱镇→盐津老县城→盐津新县城
+                    </h2>
+                    <div class="text-right">
+                        <div class="text-3xl font-bold text-purple-600">378km</div>
+                        <div class="text-sm text-gray-500">总里程</div>
+                    </div>
+                </div>
+                
+                <!-- 行程进度 -->
+                <div class="mb-6">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span>成都</span>
+                        <span>苏稽古镇</span>
+                        <span>普洱镇</span>
+                        <span>盐津老县城</span>
+                        <span>盐津新县城</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- 时间线 -->
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">成都→苏稽古镇</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>130km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约1.5h</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500">
+                                <i class="fas fa-cloud-rain"></i>
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">苏稽古镇、峨眉河绿道、苏稽老石桥</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">跷脚牛肉、红糖锅盔、凉糕、叶儿粑</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">7点出发避高峰；雨天限速100km/h，选古镇免费停车场；带雨具、穿防滑鞋</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">苏稽→盐津普洱镇</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>220km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约3h</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500">
+                                <i class="fas fa-cloud-rain"></i>
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">普洱中和古镇、普洱渡峡谷观景台</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">普洱泡椒鸡、冷水鱼、古镇豆花饭</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">隧道群限速80km/h，开近光灯；临崖路段减速，阵雨就近进服务区</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">普洱镇→盐津老县城</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>20km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约30min</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500">
+                                <i class="fas fa-cloud-rain"></i>
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">盐津悬崖老县城、全景观景台、老街手工作坊</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">手工水粉、春笋炒腊肉、三角粑</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">核心路段单行道，停外围停车场；峡谷避落石，带雨具</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item" style="padding-bottom: 0;">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">老县城→盐津新县城</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>8km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约15min</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500">
+                                <i class="fas fa-cloud-moon"></i>
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">盐津新区滨江路（夜间休闲）</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">乌骨鸡火锅、燃面、特色卤味</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                            <h4 class="font-semibold text-blue-800 mb-2"><i class="fas fa-bed mr-2"></i>住宿提示</h4>
+                            <p class="text-blue-700 text-sm">住新区酒店，停车方便；夜间往返优先打车</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day2 内容 -->
+        <div id="day2" class="day-content" style="display: none;">
+            <div class="card p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-calendar-day text-purple-600 mr-3"></i>
+                        Day2（5.2）：盐津新县城→豆沙关→昭通古城→昭通大山包→威宁草海→威宁县城
+                    </h2>
+                    <div class="text-right">
+                        <div class="text-3xl font-bold text-purple-600">362km</div>
+                        <div class="text-sm text-gray-500">总里程</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">盐津→豆沙关</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>12km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约20min</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">豆沙关、豆沙古镇、袁滋题记摩崖石刻</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">古镇豆花饭、老腊肉、桐子叶粑粑</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">8:30前出发避人流；步行游览，穿防滑鞋、带雨具</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">豆沙关→昭通古城</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>130km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约2h</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">昭通古城、清官亭公园、非遗市集</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">油糕饵块、稀豆粉、昭通小肉串、天麻火腿鸡</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">长下坡点刹控速；停古城北门，步行游览；带防风外套</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">昭通古城→大山包</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>80km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约1.5h</span>
+                                    <span class="tag bg-yellow-100 text-yellow-800"><i class="fas fa-ticket-alt mr-1"></i>观光车50元</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-wind"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">鸡公山大峡谷、大海子湿地、翼装飞行玻璃跳台</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">高原土豆鸡、荞麦饼、景区农家菜</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-red-50 rounded-lg border-l-4 border-red-400">
+                            <h4 class="font-semibold text-red-800 mb-2"><i class="fas fa-exclamation-triangle mr-2"></i>重要提示</h4>
+                            <p class="text-red-700 text-sm">免首道门票，观光车50元/人，提前1天预约；海拔3100m，盘山公路减速，穿加绒防风衣；备氧气瓶，雨天雾大缩短游览至2小时</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">大山包→威宁草海</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>130km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约2h</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">威宁草海、江家湾码头、草海北坡生态公园</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">荞饭鸡火锅、威宁小粑粑、草海冷水鱼</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-red-50 rounded-lg border-l-4 border-red-400">
+                            <h4 class="font-semibold text-red-800 mb-2"><i class="fas fa-exclamation-triangle mr-2"></i>重要提示</h4>
+                            <p class="text-red-700 text-sm">全免费，严禁私自驾船进核心区；高速保持车距，隧道提前开灯；沿环湖路游览，带防风外套</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item" style="padding-bottom: 0;">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">草海→威宁县城</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>10km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约15min</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-moon"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">威宁乌撒古城（夜间休闲）</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">威宁烧烤、彝族坨坨肉</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                            <h4 class="font-semibold text-blue-800 mb-2"><i class="fas fa-bed mr-2"></i>住宿提示</h4>
+                            <p class="text-blue-700 text-sm">住草海大道沿线酒店，优先选带供暖房间</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day3 内容 -->
+        <div id="day3" class="day-content" style="display: none;">
+            <div class="card p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-calendar-day text-purple-600 mr-3"></i>
+                        Day3（5.3）：威宁县城→阿西里西大韭菜坪→阿西里西二台坡→毕节市区
+                    </h2>
+                    <div class="text-right">
+                        <div class="text-3xl font-bold text-purple-600">220km</div>
+                        <div class="text-sm text-gray-500">总里程</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">威宁→阿西里西大韭菜坪</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>120km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约2h</span>
+                                    <span class="tag bg-yellow-100 text-yellow-800"><i class="fas fa-ticket-alt mr-1"></i>观光车50元</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">大韭菜坪、云海栈道、风车群观景台</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">赫章可乐猪腊肉、核桃乳、夜郎八卦鸡</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-red-50 rounded-lg border-l-4 border-red-400">
+                            <h4 class="font-semibold text-red-800 mb-2"><i class="fas fa-exclamation-triangle mr-2"></i>重要提示</h4>
+                            <p class="text-red-700 text-sm">免首道门票，观光车50元/人，提前1天预约，限流5000人；8:30前出发避车流；五一无花海，雨天雾大可舍弃；带雨披、加绒外套；海拔2300-2700m</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">大韭菜坪→二台坡</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>20km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约30min</span>
+                                    <span class="tag bg-yellow-100 text-yellow-800"><i class="fas fa-ticket-alt mr-1"></i>自驾票100元/车</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">二台坡、波浪公路、W弯、挂壁公路</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">同赫章特色美食</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">单向环线西门进东门出，波浪公路车速≤20km/h；停车选专属区域，拉好手刹</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item" style="padding-bottom: 0;">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">二台坡→毕节市区</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>80km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约1.2h</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-moon"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">奢香博物馆、毕节古城、同心城市公园</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">毕节烙锅、织金荞凉粉、酸汤鱼、毕节汤圆</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                            <h4 class="font-semibold text-blue-800 mb-2"><i class="fas fa-bed mr-2"></i>住宿提示</h4>
+                            <p class="text-blue-700 text-sm">高速1.2小时可达，雨天夜间减速；住七星关区核心商圈，优先带供暖</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day4 内容 -->
+        <div id="day4" class="day-content" style="display: none;">
+            <div class="card p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-calendar-day text-purple-600 mr-3"></i>
+                        Day4（5.4）：毕节市区→镇雄县→威信扎西老街→鸡鸣三省（选去）→兴文石海→宜宾市区
+                    </h2>
+                    <div class="text-right">
+                        <div class="text-3xl font-bold text-purple-600">405km</div>
+                        <div class="text-sm text-gray-500">总里程</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">毕节→镇雄县</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>78km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约1h</span>
+                                    <span class="tag bg-yellow-100 text-yellow-800"><i class="fas fa-ticket-alt mr-1"></i>门票50元（可选）</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">镇雄小山峡桃源谷（备选）</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">镇雄酸汤猪脚、天麻炖鸡、三角汤圆</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">毕镇高速1小时可达，桥隧多限速80km/h，开近光灯</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">镇雄→扎西老街</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>77km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约1h</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">扎西老街、扎西会议纪念馆、红色文化广场</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">威信酸汤、威信腊肉、农家菜</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">宜毕高速1小时可达，停纪念馆免费停车场；游览1小时，穿防滑鞋</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">扎西老街→鸡鸣三省（选去）</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>15km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约25min</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                    <span class="tag bg-pink-100 text-pink-800"><i class="fas fa-star mr-1"></i>可选</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">鸡鸣三省观景台、鸡鸣三省大桥</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">无沿线餐饮，提前备零食水</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">盘山公路减速，雨势大可跳过；观景台避悬崖边缘</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">鸡鸣三省→兴文石海</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>120km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约1.5h</span>
+                                    <span class="tag bg-yellow-100 text-yellow-800"><i class="fas fa-ticket-alt mr-1"></i>门票80+交通40</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">兴文石海、地表石海、大漏斗、天泉洞</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">兴文乌骨鸡、刘抄手、苗家三色饭</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">宜叙高速1.5小时可达，免费停车；游览3小时，溶洞带薄外套、防滑；提前1天预约，老人学生有优惠</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item" style="padding-bottom: 0;">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">兴文石海→宜宾市区</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>103km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约1.5h</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-moon"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">冠英古街、合江门、三江口夜景</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">宜宾燃面、李庄白肉、把把烧、双河凉糕</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                            <h4 class="font-semibold text-blue-800 mb-2"><i class="fas fa-bed mr-2"></i>住宿提示</h4>
+                            <p class="text-blue-700 text-sm">宜叙古高速1.5小时可达，住三江口江景酒店，停车方便</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Day5 内容 -->
+        <div id="day5" class="day-content" style="display: none;">
+            <div class="card p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-calendar-day text-purple-600 mr-3"></i>
+                        Day5（5.5）：宜宾市区→李庄古镇→成都
+                    </h2>
+                    <div class="text-right">
+                        <div class="text-3xl font-bold text-purple-600">280km</div>
+                        <div class="text-sm text-gray-500">总里程</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">宜宾→李庄古镇</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>20km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约30min</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">李庄古镇、席子巷、旋螺殿、同济大学旧址</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">李庄白肉、李庄白糕、长江黄辣丁、白酒</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">7:30出发避人流，停东入口免费停车场；游览3小时，穿防滑鞋；核心小景点联票50元（可选）</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item" style="padding-bottom: 0;">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">李庄→成都</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>260km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约3.5h</span>
+                                    <span class="tag bg-yellow-100 text-yellow-800"><i class="fas fa-ticket-alt mr-1"></i>门票118元（备选）</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">自贡中华彩灯大世界（备选）</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">沿途可吃自贡盐帮菜</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">11:30前出发避返程高峰，走蓉遵高速；雨天遵"降速控距亮尾"，拥堵绕行成乐高速</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 通用关键提示 -->
+        <div class="card p-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center cursor-pointer accordion-header" onclick="toggleAccordion()">
+                <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                全程通用关键提示（雨天专属）
+                <i class="fas fa-chevron-down ml-auto transition-transform" id="accordion-icon"></i>
+            </h2>
+            <div class="section-expand" id="general-tips">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-blue-50 p-5 rounded-xl">
+                        <h3 class="font-bold text-blue-800 mb-3 flex items-center">
+                            <i class="fas fa-id-card mr-2"></i>
+                            预约 & 证件要求
+                        </h3>
+                        <ul class="text-sm text-gray-700 space-y-2">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                贵州景区提前1天在"一码游贵州"预约，兴文石海在官方公众号预约，无预约无法入园
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                务必携带身份证、驾驶证、行驶证，免票需带相关证件原件
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-orange-50 p-5 rounded-xl">
+                        <h3 class="font-bold text-orange-800 mb-3 flex items-center">
+                            <i class="fas fa-car mr-2"></i>
+                            车辆 & 雨天自驾准则
+                        </h3>
+                        <ul class="text-sm text-gray-700 space-y-2">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                出发前检查轮胎、刹车、雨刮器等，确保雨天正常；提前办ETC，五一高速免费
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                雨天高速降速30%，拉大车距，能见度低时开近光灯，禁用远光灯
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                弯道、隧道提前减速，避积水，涉水熄火不二次启动
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                沿途有正规加油站，出发前加满油，雨天避山区临崖停车
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-purple-50 p-5 rounded-xl">
+                        <h3 class="font-bold text-purple-800 mb-3 flex items-center">
+                            <i class="fas fa-suitcase mr-2"></i>
+                            穿搭 & 物品准备
+                        </h3>
+                        <ul class="text-sm text-gray-700 space-y-2">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                衣物：高海拔带加绒防风衣、秋裤等，平原备薄外套，优先速干衣
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                雨具：每人备折叠伞+雨披，配防水鞋套、防滑徒步鞋
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                其他：防晒霜、墨镜、保温杯、常用药、氧气瓶、手机防水袋、车载充电器
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-red-50 p-5 rounded-xl">
+                        <h3 class="font-bold text-red-800 mb-3 flex items-center">
+                            <i class="fas fa-shield-alt mr-2"></i>
+                            合规 & 安全提示
+                        </h3>
+                        <ul class="text-sm text-gray-700 space-y-2">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                威宁草海、大山包为自然保护区，禁入核心区、乱扔垃圾，违者罚款
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                尊重沿途少数民族习俗，不随意拍摄当地居民
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                雨天山区防落石滑坡，遇管制听指挥，雨大就近调整行程
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // 切换天数标签
+        function switchDay(day) {
+            document.querySelectorAll('.day-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            document.getElementById('day' + day).style.display = 'block';
+            
+            document.querySelectorAll('.day-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector('[data-day="' + day + '"]').classList.add('active');
+        }
+
+        // 切换通用提示展开/收起
+        function toggleAccordion() {
+            const content = document.getElementById('general-tips');
+            const icon = document.getElementById('accordion-icon');
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('open');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // 回到顶部按钮
+        window.addEventListener('scroll', function() {
+            const scrollTopBtn = document.getElementById('scrollTop');
+            if (window.pageYOffset > 300) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // 初始化图表
+        document.addEventListener('DOMContentLoaded', function() {
+            // 里程图表
+            const mileageCtx = document.getElementById('mileageChart').getContext('2d');
+            new Chart(mileageCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Day1', 'Day2', 'Day3', 'Day4', 'Day5'],
+                    datasets: [{
+                        label: '当日里程 (km)',
+                        data: [378, 362, 220, 405, 280],
+                        backgroundColor: [
+                            'rgba(139, 92, 246, 0.8)',
+                            'rgba(59, 130, 246, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(236, 72, 153, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(139, 92, 246, 1)',
+                            'rgba(59, 130, 246, 1)',
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(236, 72, 153, 1)'
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: '每日里程统计',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 驾驶时长图表
+            const timeCtx = document.getElementById('timeChart').getContext('2d');
+            new Chart(timeCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Day1', 'Day2', 'Day3', 'Day4', 'Day5'],
+                    datasets: [{
+                        label: '驾驶时长 (h)',
+                        data: [5, 5.5, 3.5, 6.5, 3.5],
+                        fill: true,
+                        backgroundColor: 'rgba(6, 182, 212, 0.2)',
+                        borderColor: 'rgba(6, 182, 212, 1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        pointBackgroundColor: 'rgba(6, 182, 212, 1)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: '每日驾驶时长',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+        <div id="day5" class="day-content" style="display: none;">
+            <div class="card p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-calendar-day text-purple-600 mr-3"></i>
+                        Day5（5.5）：宜宾市区→李庄古镇→成都
+                    </h2>
+                    <div class="text-right">
+                        <div class="text-3xl font-bold text-purple-600">280km</div>
+                        <div class="text-sm text-gray-500">总里程</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">宜宾→李庄古镇</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>20km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约30min</span>
+                                    <span class="tag bg-green-100 text-green-800"><i class="fas fa-ticket-alt mr-1"></i>免费</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-map-marker-alt text-red-500 mr-2"></i>核心景点</h4>
+                                <p class="text-gray-600">李庄古镇、席子巷、旋螺殿、同济大学旧址</p>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-700 mb-2"><i class="fas fa-utensils text-orange-500 mr-2"></i>必吃美食</h4>
+                                <p class="text-gray-600">李庄白肉、李庄白糕、长江黄辣丁、白酒</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-400">
+                            <h4 class="font-semibold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>驾驶&避坑提示</h4>
+                            <p class="text-yellow-700 text-sm">7:30出发避人流，停东入口免费停车场；游览3小时，穿防滑鞋；核心小景点联票50元（可选）</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item" style="padding-bottom: 0;">
+                    <div class="timeline-dot"></div>
+                    <div class="bg-gray-50 rounded-xl p-5">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800">李庄→成都</h3>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="tag bg-purple-100 text-purple-800"><i class="fas fa-route mr-1"></i>260km</span>
+                                    <span class="tag bg-blue-100 text-blue-800"><i class="fas fa-clock mr-1"></i>约3.5h</span>
+                                    <span class="tag bg-yellow-100 text-yellow-800"><i class="fas fa-ticket-alt mr-1"></i>门票118元（备选）</span>
+                                </div>
+                            </div>
+                            <div class="weather-icon text-gray-500"><i class="fas fa-cloud-rain"></i></div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="

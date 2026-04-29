@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>川甘陇甘南陇南5天4晚闭环自驾游攻略</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .quick-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-card .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1em;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover {
+            background: #e9ecef;
+        }
+
+        .nav-tab.active {
+            color: #764ba2;
+            border-bottom: 3px solid #764ba2;
+            background: white;
+        }
+
+        .content-section {
+            display: none;
+            padding: 40px;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #764ba2;
+            display: inline-block;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .card h3 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .card li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .card li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .chart-title {
+            text-align: center;
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .day-accordion {
+            margin-bottom: 20px;
+        }
+
+        .day-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .day-header:hover {
+            transform: scale(1.01);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .day-header .icon {
+            transition: transform 0.3s;
+        }
+
+        .day-header.active .icon {
+            transform: rotate(180deg);
+        }
+
+        .day-content {
+            display: none;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 0 0 10px 10px;
+            margin-top: -5px;
+        }
+
+        .day-content.active {
+            display: block;
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 2000px; }
+        }
+
+        .route-info {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .route-info h4 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .route-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 15px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .timeline-time {
+            background: #764ba2;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .timeline-desc {
+            flex: 1;
+        }
+
+        .attraction-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #f5576c;
+        }
+
+        .attraction-card h5 {
+            color: #f5576c;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);
+            padding: 2px 8px;
+            border-radius: 5px;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .food-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .food-item i {
+            font-size: 2em;
+            color: #f5576c;
+            margin-bottom: 10px;
+        }
+
+        .tips-box {
+            background: linear-gradient(135deg, #fff9c4 0%, #fff176 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .tips-box h5 {
+            color: #f57f17;
+            margin-bottom: 10px;
+        }
+
+        .tips-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .tips-box li {
+            padding: 5px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .tips-box li:before {
+            content: "⚠";
+            position: absolute;
+            left: 0;
+        }
+
+        .prep-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .prep-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .prep-card h3 {
+            color: #764ba2;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .checklist li {
+            padding: 10px 0;
+            padding-left: 35px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .checklist li:hover {
+            padding-left: 40px;
+        }
+
+        .checklist li:before {
+            content: "☐";
+            position: absolute;
+            left: 0;
+            font-size: 1.2em;
+        }
+
+        .checklist li.checked:before {
+            content: "☑";
+            color: #28a745;
+        }
+
+        .checklist li.checked {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .route-map {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .route-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .route-step {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .route-step:not(:last-child):after {
+            content: "→";
+            margin-left: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .nav-tabs {
+                flex-direction: column;
+            }
+            .content-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 川甘陇甘南陇南5天4晚闭环自驾游</h1>
+            <p class="subtitle">成都→红原→碌曲→夏河→临潭→卓尼→岷县→宕昌→陇南→成都</p>
+            <div class="quick-stats">
+                <div class="stat-card">
+                    <div class="value">1650</div>
+                    <div class="label">总里程(公里)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">5</div>
+                    <div class="label">天数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">4</div>
+                    <div class="label">晚住宿</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">7.5</div>
+                    <div class="label">最长单日驾驶(小时)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('overview')">
+                <i class="fa fa-map-signs"></i> 行程概览
+            </button>
+            <button class="nav-tab" onclick="showTab('daily')">
+                <i class="fa fa-calendar"></i> 每日行程
+            </button>
+            <button class="nav-tab" onclick="showTab('charts')">
+                <i class="fa fa-bar-chart"></i> 数据分析
+            </button>
+            <button class="nav-tab" onclick="showTab('prep')">
+                <i class="fa fa-check-square-o"></i> 行前准备
+            </button>
+        </div>
+
+        <div class="content-section active" id="overview">
+            <h2 class="section-title">核心优化亮点</h2>
+            <div class="overview-grid">
+                <div class="card">
+                    <h3>✅ 路线完美闭环</h3>
+                    <ul>
+                        <li>严格遵循指定顺序</li>
+                        <li>无跳点、无绕路、无折返</li>
+                        <li>顺向闭环丝滑完整</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>📍 最远点落地</h3>
+                    <ul>
+                        <li>甘加秘境+八角城古遗址</li>
+                        <li>环线最西北端核心点</li>
+                        <li>预留充足深度游玩时间</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🚙 驾驶节奏友好</h3>
+                    <ul>
+                        <li>日均纯驾驶4-7.5小时</li>
+                        <li>最长单日不超7.5小时</li>
+                        <li>98%高速+高等级铺装路</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🌿 五一专属优化</h3>
+                    <ul>
+                        <li>核心景区精准错峰设计</li>
+                        <li>草原返青、峡谷水量最佳期</li>
+                        <li>海拔循序渐进，高反友好</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>🎨 景观全面升级</h3>
+                    <ul>
+                        <li>草原、古寺、峡谷、丹霞</li>
+                        <li>甘加秘境高原草甸</li>
+                        <li>千年古城、绝壁峡谷</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2 class="section-title">完整路线</h2>
+            <div class="route-map">
+                <h3 class="chart-title">顺向闭环精准导航点位</h3>
+                <div class="route-steps">
+                    <div class="route-step">成都</div>
+                    <div class="route-step">桃坪羌寨</div>
+                    <div class="route-step">红原月亮湾</div>
+                    <div class="route-step">红原县</div>
+                    <div class="route-step">则岔石林</div>
+                    <div class="route-step">夏河县</div>
+                    <div class="route-step">甘加秘境</div>
+                    <div class="route-step">八角城古遗址</div>
+                    <div class="route-step">拉卜楞寺</div>
+                    <div class="route-step">米拉日巴佛阁</div>
+                    <div class="route-step">冶力关赤壁幽谷</div>
+                    <div class="route-step">禅定寺</div>
+                    <div class="route-step">卓尼县</div>
+                    <div class="route-step">狼渡湿地草原</div>
+                    <div class="route-step">官鹅沟</div>
+                    <div class="route-step">陇南市</div>
+                    <div class="route-step">碧口古镇</div>
+                    <div class="route-step">成都</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-section" id="daily">
+            <h2 class="section-title">每日详细行程</h2>
+
+            <div class="day-accordion">
+                <div class="day-header" onclick="toggleDay(1)">
+                    <span>Day 1: 成都 → 红原县 (宿红原县城)</span>
+                    <i class="fa fa-chevron-down icon"></i>
+                </div>
+                <div class="day-content" id="day1">
+                    <div class="route-info">
+                        <h4><i class="fa fa-car"></i> 自驾核心数据</h4>
+                        <p><strong>全程：</strong>350公里，纯驾驶5小时10分</p>
+                        <p><strong>路线：</strong>蓉昌高速→汶马高速→久马高速（90%高速）</p>
+                        <p><strong>海拔：</strong>500m缓升至3500m</p>
+                    </div>
+
+                    <h4><i class="fa fa-clock-o"></i> 精准错峰行程节奏</h4>
+                    <div class="route-timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">07:00</div>
+                            <div class="timeline-desc">成都准时出发（避五一出城高峰）</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">12:10</div>
+                            <div class="timeline-desc">抵达理县桃坪羌寨，快速打卡+简餐休整</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">13:10</div>
+                            <div class="timeline-desc">出发前往鹧鸪山</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">15:40</div>
+                            <div class="timeline-desc">抵达鹧鸪山观景台，停车拉伸适应海拔</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">16:10</div>
+                            <div class="timeline-desc">出发前往红原月亮湾</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">17:50</div>
+                            <div class="timeline-desc">抵达红原月亮湾，深度游玩+日落拍摄</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">19:30</div>
+                            <div class="timeline-desc">返回红原县城酒店，办理入住+晚餐休息</div>
+                        </div>
+                    </div>
+
+                    <h4><i class="fa fa-camera"></i> 核心游玩点位</h4>
+                    <div class="attraction-card">
+                        <h5>🌙 红原月亮湾 (2.5小时)</h5>
+                        <p><span class="highlight">红原核心地标</span>，白河在草原上划出数道优美月牙弧线，五一草原全面返青，傍晚日落光影绝美。可登观景台俯瞰全景，也可沿木栈道漫步草原。</p>
+                        <p><strong>门票：</strong>提前1天线上可购</p>
+                    </div>
+
+                    <h4><i class="fa fa-cutlery"></i> 地道美食</h4>
+                    <div class="food-grid">
+                        <div class="food-item">
+                            <i class="fa fa-fire"></i>
+                            <p>藏式土火锅</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-cutlery"></i>
+                            <p>手抓牦牛肉</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-spoon"></i>
+                            <p>安多面片</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-glass"></i>
+                            <p>藏式酸奶</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-coffee"></i>
+                            <p>青稞饼</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-shopping-bag"></i>
+                            <p>牦牛肉包子</p>
+                        </div>
+                    </div>
+
+                    <h4><i class="fa fa-bed"></i> 住宿推荐</h4>
+                    <p>红原县城核心四星酒店：红原家园大酒店、红原郦湾温泉酒店</p>
+                    <p><span class="highlight">免费专属停车场，房间带供暖、供氧，紧邻美食街</span></p>
+
+                    <div class="tips-box">
+                        <h5>⚠️ 当日核心Tips</h5>
+                        <ul>
+                            <li>久马高速为高原高速，部分路段有横风，减速慢行，全程限速100km/h</li>
+                            <li>首日抵达高原，避免剧烈运动、洗澡洗头、饮酒，最大程度降低高反风险</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="day-accordion">
+                <div class="day-header" onclick="toggleDay(2)">
+                    <span>Day 2: 红原县 → 夏河县 (宿夏河县城)</span>
+                    <i class="fa fa-chevron-down icon"></i>
+                </div>
+                <div class="day-content" id="day2">
+                    <div class="route-info">
+                        <h4><i class="fa fa-car"></i> 自驾核心数据</h4>
+                        <p><strong>全程：</strong>350公里，纯驾驶7小时30分</p>
+                        <p><strong>亮点：</strong>核心最远点甘加秘境完美落地</p>
+                        <p><strong>路况：</strong>全程铺装路面，普通轿车可轻松通行</p>
+                    </div>
+
+                    <h4><i class="fa fa-clock-o"></i> 精准错峰行程节奏</h4>
+                    <div class="route-timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">08:30</div>
+                            <div class="timeline-desc">红原出发</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">11:30</div>
+                            <div class="timeline-desc">抵达碌曲县则岔石林，深度游玩</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">13:00</div>
+                            <div class="timeline-desc">碌曲县城午餐</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">14:00</div>
+                            <div class="timeline-desc">出发前往夏河县</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">17:00</div>
+                            <div class="timeline-desc">抵达夏河县</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">17:40</div>
+                            <div class="timeline-desc">出发前往甘加秘境</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">18:20</div>
+                            <div class="timeline-desc">抵达八角城古遗址，逆时针深度游览+日落拍摄</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">20:30</div>
+                            <div class="timeline-desc">返回夏河县城酒店</div>
+                        </div>
+                    </div>
+
+                    <h4><i class="fa fa-camera"></i> 核心游玩点位</h4>
+                    <div class="attraction-card">
+                        <h5>🏔️ 则岔石林 (2小时)</h5>
+                        <p><span class="highlight">甘南罕见岩溶地貌石林景观</span>，集森林、草原、峡谷、石林于一体，五一植被返青、溪水潺潺，人少景美，徒步难度低，老少皆宜。</p>
+                    </div>
+                    <div class="attraction-card">
+                        <h5>🏰 甘加秘境·八角城古遗址 (3.5小时) <span class="highlight">环线核心最远点</span></h5>
+                        <p>整个环线的最西北端，五一草原全面返青，游客极少，原生态拉满！</p>
+                        <p><strong>最佳游览路线：</strong>八角城观景台→八角城古遗址→白石崖寺→癿石秘境观景台→白石崖峡谷</p>
+                        <p><strong>核心打卡点：</strong></p>
+                        <ul style="padding-left: 20px; margin-top: 10px;">
+                            <li>八角城古遗址：2000多年历史，国内独一无二的空心十字形古城</li>
+                            <li>白石崖：延绵15公里的灰白色绝壁，日落时分金光铺满崖壁</li>
+                            <li>癿石秘境：白石崖全景最佳观景台，免费开放</li>
+                        </ul>
+                    </div>
+
+                    <h4><i class="fa fa-cutlery"></i> 地道美食</h4>
+                    <div class="food-grid">
+                        <div class="food-item">
+                            <i class="fa fa-shopping-bag"></i>
+                            <p>甘加藏包子</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-cutlery"></i>
+                            <p>手抓羊肉</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-spoon"></i>
+                            <p>甘南面片</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-bowl"></i>
+                            <p>蕨麻米饭</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-coffee"></i>
+                            <p>酥油茶</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-glass"></i>
+                            <p>尕尔孔</p>
+                        </div>
+                    </div>
+
+                    <h4><i class="fa fa-bed"></i> 住宿推荐</h4>
+                    <p>夏河县城核心酒店：夏河拉卜楞寺民航大酒店、夏河诺锦大酒店</p>
+                    <p><span class="highlight">距离拉卜楞寺10分钟步行，免费停车场</span></p>
+
+                    <div class="tips-box">
+                        <h5>⚠️ 当日核心Tips</h5>
+                        <ul>
+                            <li>夏河县城到甘加秘境全程35公里，铺装柏油路面，部分乡村路段狭窄</li>
+                            <li>甘加秘境海拔3100米左右，做好防风防晒，日落时分气温骤降</li>
+                            <li>进入古城、寺院请尊重当地藏族习俗</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="day-accordion">
+                <div class="day-header" onclick="toggleDay(3)">
+                    <span>Day 3: 夏河县 → 卓尼县 (宿卓尼县城)</span>
+                    <i class="fa fa-chevron-down icon"></i>
+                </div>
+                <div class="day-content" id="day3">
+                    <div class="route-info">
+                        <h4><i class="fa fa-car"></i> 自驾核心数据</h4>
+                        <p><strong>全程：</strong>180公里，纯驾驶4小时</p>
+                        <p><strong>路线：</strong>夏河→临潭县冶力关→卓尼县</p>
+                        <p><strong>亮点：</strong>单段最长驾驶不超2小时</p>
+                    </div>
+
+                    <h4><i class="fa fa-clock-o"></i> 精准行程节奏</h4>
+                    <div class="route-timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">08:00</div>
+                            <div class="timeline-desc">拉卜楞寺深度游览（错峰开园即入）</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">11:30</div>
+                            <div class="timeline-desc">出发前往合作市</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">12:00</div>
+                            <div class="timeline-desc">抵达米拉日巴佛阁，快速打卡</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">12:40</div>
+                            <div class="timeline-desc">出发前往临潭县</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">14:40</div>
+                            <div class="timeline-desc">抵达冶力关赤壁幽谷，深度游玩+简餐</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">17:00</div>
+                            <div class="timeline-desc">出发前往卓尼县</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">18:20</div>
+                            <div class="timeline-desc">抵达禅定寺，打卡</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">19:00</div>
+                            <div class="timeline-desc">返回酒店办理入住</div>
+                        </div>
+                    </div>
+
+                    <h4><i class="fa fa-camera"></i> 核心游玩点位</h4>
+                    <div class="attraction-card">
+                        <h5>⛩️ 拉卜楞寺 (3小时)</h5>
+                        <p><span class="highlight">世界藏学府</span>，藏传佛教格鲁派六大寺院之一，拥有世界最长的转经长廊。8:00前入园完美避开旅行团高峰！</p>
+                    </div>
+                    <div class="attraction-card">
+                        <h5>🏛️ 米拉日巴佛阁 (40分钟)</h5>
+                        <p>合作市核心地标，全藏区唯一供奉米拉日巴尊者的9层佛阁</p>
+                    </div>
+                    <div class="attraction-card">
+                        <h5>🏞️ 冶力关赤壁幽谷 (1.5小时)</h5>
+                        <p>丹霞地貌峡谷景观，红色崖壁与碧绿溪水相映，五一高山杜鹃盛放</p>
+                    </div>
+                    <div class="attraction-card">
+                        <h5>🏯 禅定寺 (1小时)</h5>
+                        <p>比拉卜楞寺建寺早400余年，安多藏区历史最悠久的藏传佛教寺院</p>
+                    </div>
+
+                    <h4><i class="fa fa-cutlery"></i> 地道美食</h4>
+                    <div class="food-grid">
+                        <div class="food-item">
+                            <i class="fa fa-fish"></i>
+                            <p>洮河冷水鱼</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-cutlery"></i>
+                            <p>卓尼腊羊肉</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-spoon"></i>
+                            <p>洋芋搅团</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-bowl"></i>
+                            <p>藏式面片</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-shopping-bag"></i>
+                            <p>蕨麻猪肉</p>
+                        </div>
+                    </div>
+
+                    <h4><i class="fa fa-bed"></i> 住宿推荐</h4>
+                    <p>卓尼县城核心酒店：卓尼大酒店、卓尼雪域大酒店</p>
+
+                    <div class="tips-box">
+                        <h5>⚠️ 当日核心Tips</h5>
+                        <ul>
+                            <li>临潭到卓尼沿洮河行驶，路况极佳，沿途可停靠观景台</li>
+                            <li>时间充裕可增加卓尼大峪沟游玩，原始森林+高山湖泊景观</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="day-accordion">
+                <div class="day-header" onclick="toggleDay(4)">
+                    <span>Day 4: 卓尼县 → 陇南市 (宿陇南市区)</span>
+                    <i class="fa fa-chevron-down icon"></i>
+                </div>
+                <div class="day-content" id="day4">
+                    <div class="route-info">
+                        <h4><i class="fa fa-car"></i> 自驾核心数据</h4>
+                        <p><strong>全程：</strong>260公里，纯驾驶4小时</p>
+                        <p><strong>路线：</strong>卓尼→岷县→宕昌县官鹅沟→陇南市</p>
+                        <p><strong>海拔：</strong>持续下降至1000m</p>
+                    </div>
+
+                    <h4><i class="fa fa-clock-o"></i> 精准行程节奏</h4>
+                    <div class="route-timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">08:30</div>
+                            <div class="timeline-desc">卓尼出发</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">09:30</div>
+                            <div class="timeline-desc">抵达狼渡湿地草原，深度打卡</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">10:30</div>
+                            <div class="timeline-desc">出发前往宕昌县</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">12:30</div>
+                            <div class="timeline-desc">抵达宕昌县午餐</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">13:30</div>
+                            <div class="timeline-desc">抵达官鹅沟景区，深度游玩</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">17:30</div>
+                            <div class="timeline-desc">出发前往陇南市</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">19:00</div>
+                            <div class="timeline-desc">抵达陇南市区酒店</div>
+                        </div>
+                    </div>
+
+                    <h4><i class="fa fa-camera"></i> 核心游玩点位</h4>
+                    <div class="attraction-card">
+                        <h5>🌾 狼渡湿地草原 (1小时)</h5>
+                        <p>红军长征走过的草原，九曲十八弯的溪流蜿蜒，五一草原全面返青，免费开放！</p>
+                    </div>
+                    <div class="attraction-card">
+                        <h5>💧 官鹅沟大景区 (3.5小时) <span class="highlight">国家5A级景区</span></h5>
+                        <p>被誉为「陇上小九寨」，五一水量充沛，峡谷、瀑布、海子景观绝美！</p>
+                        <p><strong>Tips：</strong>14:00后入园可完美避开上午旅行团高峰</p>
+                    </div>
+
+                    <h4><i class="fa fa-cutlery"></i> 地道美食</h4>
+                    <div class="food-grid">
+                        <div class="food-item">
+                            <i class="fa fa-bread-slice"></i>
+                            <p>宕昌红军锅盔</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-spoon"></i>
+                            <p>洋芋搅团</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-bowl"></i>
+                            <p>陇南浆水面</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-leaf"></i>
+                            <p>山野菜</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-rice"></i>
+                            <p>武都米皮</p>
+                        </div>
+                        <div class="food-item">
+                            <i class="fa fa-coffee"></i>
+                            <p>文县油茶</p>
+                        </div>
+                    </div>
+
+                    <h4><i class="fa fa-bed"></i> 住宿推荐</h4>
+                    <p>陇南武都区核心四星/五星酒店：陇南皇冠假日酒店、陇南荣富国际酒店</p>
+                    <p><span class="highlight">海拔仅1000米，可彻底缓解高原反应</span></p>
+
+                    <div class="tips-box">
+                        <h5>⚠️ 当日核心Tips</h5>
+                        <ul>
+                            <li>宕昌到陇南全程兰海高速，路况极佳</li>
+                            <li>官鹅沟峡谷内气温偏低，需携带薄外套</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="day-accordion">
+                <div class="day-header" onclick="toggleDay(5)">
+                    <span>Day 5: 陇南市 → 成都</span>
+                    <i class="fa fa-chevron-down icon"></i>
+                </div>
+                <div class="day-content" id="day5">
+                    <div class="route-info">
+                        <h4><i class="fa fa-car"></i> 自驾核心数据</h4>
+                        <p><strong>全程：</strong>430公里，纯驾驶5小时30分</p>
+                        <p><strong>路线：</strong>全程高速，错峰返程</p>
+                    </div>
+
+                    <h4><i class="fa fa-clock-o"></i> 精准行程节奏</h4>
+                    <div class="route-timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-time">07:00</div>
+                            <div class="timeline-desc">陇南准时出发（核心避返程高峰）</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">10:30</div>
+                            <div class="timeline-desc">抵达广元碧口古镇，快速打卡+简餐</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">11:30</div>
+                            <div class="timeline-desc">出发返回成都</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-time">16:30</div>
+                            <div class="timeline-desc">前抵达成都，结束完美行程！</div>
+                        </div>
+                    </div>
+
+                    <h4><i class="fa fa-camera"></i> 顺路可选打卡</h4>
+                    <div class="attraction-card">
+                        <h5>🏘️ 碧口古镇 (1小时)</h5>
+                        <p>甘肃四大名镇之一，白龙江穿镇而过，被誉为「陇上小江南」，免费开放！</p>
+                    </div>
+
+                    <div class="tips-box">
+                        <h5>⚠️ 避堵Tips</h5>
+                        <ul>
+                            <li>优先7:00前从陇南出发，完美避开10:00-20:00的五一返程超级高峰</li>
+                            <li>若兰海高速遇拥堵，可立即切换「陇南→广元→绵阳→成都」路线绕行</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-section" id="charts">
+            <h2 class="section-title">行程数据分析</h2>
+
+            <div class="chart-container">
+                <h3 class="chart-title">每日驾驶里程对比</h3>
+                <canvas id="mileageChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">每日驾驶时长对比</h3>
+                <canvas id="durationChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">海拔走势</h3>
+                <canvas id="elevationChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3 class="chart-title">每日游玩时间分配</h3>
+                <canvas id="activityChart"></canvas>
+            </div>
+        </div>
+
+        <div class="content-section" id="prep">
+            <h2 class="section-title">行前必备指南</h2>
+
+            <div class="prep-section">
+                <div class="prep-card">
+                    <h3><i class="fa fa-car"></i> 路况&车辆准备</h3>
+                    <ul class="checklist" onclick="toggleCheck(event)">
+                        <li>检查轮胎、刹车、防冻液（-25℃以上）</li>
+                        <li>准备玻璃水、备胎、防滑链（必备）</li>
+                        <li>每次出发前加满油</li>
+                        <li>提前办理ETC（五一高速免费）</li>
+                        <li>下载离线地图</li>
+                    </ul>
+                </div>
+
+                <div class="prep-card">
+                    <h3><i class="fa fa-heartbeat"></i> 高反防控</h3>
+                    <ul class="checklist" onclick="toggleCheck(event)">
+                        <li>抵达高原前3天避免剧烈运动</li>
+                        <li>避免频繁洗澡洗头、饮酒</li>
+                        <li>携带氧气瓶、葡萄糖口服液</li>
+                        <li>准备红景天、感冒药、肠胃药</li>
+                        <li>出现症状立即吸氧休息，不要硬扛</li>
+                    </ul>
+                </div>
+
+                <div class="prep-card">
+                    <h3><i class="fa fa-suitcase"></i> 衣物必备</h3>
+                    <ul class="checklist" onclick="toggleCheck(event)">
+                        <li>厚羽绒服/防风冲锋衣</li>
+                        <li>加绒裤、保暖内衣</li>
+                        <li>防滑徒步鞋</li>
+                        <li>高倍防晒霜、墨镜、遮阳帽</li>
+                        <li>润唇膏（高原干燥）</li>
+                    </ul>
+                </div>
+
+                <div class="prep-card">
+                    <h3><i class="fa fa-ticket"></i> 预约提示</h3>
+                    <ul class="checklist" onclick="toggleCheck(event)">
+                        <li>官鹅沟提前1天预约</li>
+                        <li>红原月亮湾提前1天预约</li>
+                        <li>则岔石林提前1天预约</li>
+                        <li>冶力关提前1天预约</li>
+                        <li>拉卜楞寺现场购票即可</li>
+                    </ul>
+                </div>
+
+                <div class="prep-card">
+                    <h3><i class="fa fa-id-card"></i> 证件准备</h3>
+                    <ul class="checklist" onclick="toggleCheck(event)">
+                        <li>身份证</li>
+                        <li>驾驶证</li>
+                        <li>行驶证</li>
+                        <li>配合甘川交界检查站检查</li>
+                    </ul>
+                </div>
+
+                <div class="prep-card">
+                    <h3><i class="fa fa-leaf"></i> 文明提示</h3>
+                    <ul class="checklist" onclick="toggleCheck(event)">
+                        <li>尊重当地藏族、回族风俗习惯</li>
+                        <li>进入寺院遵守相关规定</li>
+                        <li>不要随意碾压草原、驶入私人草场</li>
+                        <li>不要乱扔垃圾</li>
+                        <li>不要投喂野生动物</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabId === 'charts') {
+                initCharts();
+            }
+        }
+
+        function toggleDay(dayNum) {
+            const header = event.target.closest('.day-header');
+            const content = document.getElementById('day' + dayNum);
+            header.classList.toggle('active');
+            content.classList.toggle('active');
+        }
+
+        function toggleCheck(event) {
+            if (event.target.tagName === 'LI') {
+                event.target.classList.toggle('checked');
+            }
+        }
+
+        let chartsInitialized = false;
+
+        function initCharts() {
+            if (chartsInitialized) return;
+            chartsInitialized = true;
+
+            const mileageCtx = document.getElementById('mileageChart').getContext('2d');
+            new Chart(mileageCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Day1', 'Day2', 'Day3', 'Day4', 'Day5'],
+                    datasets: [{
+                        label: '驾驶里程(公里)',
+                        data: [350, 350, 180, 260, 430],
+                        backgroundColor: [
+                            'rgba(102, 126, 234, 0.8)',
+                            'rgba(118, 75, 162, 0.8)',
+                            'rgba(245, 87, 108, 0.8)',
+                            'rgba(240, 147, 251, 0.8)',
+                            'rgba(255, 112, 67, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(102, 126, 234, 1)',
+                            'rgba(118, 75, 162, 1)',
+                            'rgba(245, 87, 108, 1)',
+                            'rgba(240, 147, 251, 1)',
+                            'rgba(255, 112, 67, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            const durationCtx = document.getElementById('durationChart').getContext('2d');
+            new Chart(durationCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Day1', 'Day2', 'Day3', 'Day4', 'Day5'],
+                    datasets: [{
+                        label: '纯驾驶时长(小时)',
+                        data: [5.2, 7.5, 4, 4, 5.5],
+                        fill: true,
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        tension: 0.4,
+                        pointRadius: 8,
+                        pointBackgroundColor: 'rgba(118, 75, 162, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10
+                        }
+                    }
+                }
+            });
+
+            const elevationCtx = document.getElementById('elevationChart').getContext('2d');
+            new Chart(elevationCtx, {
+                type: 'line',
+                data: {
+                    labels: ['成都', '红原', '碌曲', '夏河', '临潭', '卓尼', '岷县', '宕昌', '陇南', '成都'],
+                    datasets: [{
+                        label: '海拔(米)',
+                        data: [500, 3500, 3100, 3000, 2800, 2500, 2300, 1800, 1000, 500],
+                        fill: true,
+                        backgroundColor: 'rgba(245, 87, 108, 0.2)',
+                        borderColor: 'rgba(245, 87, 108, 1)',
+                        tension: 0.4,
+                        pointRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    }
+                }
+            });
+
+            const activityCtx = document.getElementById('activityChart').getContext('2d');
+            new Chart(activityCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['驾驶', '景点游玩', '用餐', '休息', '拍照'],
+                    datasets: [{
+                        label: 'Day1',
+                        data: [5, 3, 1.5, 1, 2],
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        borderColor: 'rgba(102, 126, 234, 1)'
+                    }, {
+                        label: 'Day2',
+                        data: [7.5, 5.5, 1.5, 1, 2],
+                        backgroundColor: 'rgba(118, 75, 162, 0.2)',
+                        borderColor: 'rgba(118, 75, 162, 1)'
+                    }, {
+                        label: 'Day3',
+                        data: [4, 6, 1.5, 1, 1.5],
+                        backgroundColor: 'rgba(245, 87, 108, 0.2)',
+                        borderColor: 'rgba(245, 87, 108, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+
+            document.getElementById('day1').classList.add('active');
+            document.querySelector('.day-header').classList.add('active');
+        }
+
+        window.onload = function() {
+        };
+    </script>
+</body>
+</html>
